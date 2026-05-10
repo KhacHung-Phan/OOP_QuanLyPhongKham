@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="QuanLyPhongKham.BLL/QuanLyPhongKham.BLL.csproj" />
+  <Project Path="QuanLyPhongKham.DAL/QuanLyPhongKham.DAL.csproj" />
+  <Project Path="QuanLyPhongKham.GUI/QuanLyPhongKham.GUI.csproj" />
+</Solution>
