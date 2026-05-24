@@ -1,5 +1,8 @@
 <Solution>
-  <Project Path="QuanLyPhongKham.BLL/QuanLyPhongKham.BLL.csproj" />
-  <Project Path="QuanLyPhongKham.DAL/QuanLyPhongKham.DAL.csproj" />
-  <Project Path="QuanLyPhongKham.GUI/QuanLyPhongKham.GUI.csproj" />
+  <Folder Name="/Database/">
+    <File Path="Database/QuanLyPhongKhamDB.sql" />
+  </Folder>
+  <Project Path="QuanLyPhongKham.BLL/QuanLyPhongKham.BLL.csproj" Id="98d3ae3d-dd1f-4709-8a14-63ff9e54c229" />
+  <Project Path="QuanLyPhongKham.DAL/QuanLyPhongKham.DAL.csproj" Id="353bdf70-267b-4a84-beda-32083621aa2f" />
+  <Project Path="QuanLyPhongKham.GUI/QuanLyPhongKham.GUI.csproj" Id="f24bcbfe-8dc3-4e29-b857-b2186b10abf9" />
 </Solution>
