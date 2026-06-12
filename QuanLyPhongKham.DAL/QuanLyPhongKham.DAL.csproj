@@ -53,8 +53,10 @@
     <Compile Include="Entities\LichKham.cs" />
     <Compile Include="Entities\PhieuKham.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\BacSiRepository.cs" />
     <Compile Include="Repositories\BenhNhanRepository.cs" />
     <Compile Include="Repositories\DatabaseHelper.cs" />
+    <Compile Include="Repositories\IBacSiRepository.cs" />
     <Compile Include="Repositories\LichKhamRepository.cs" />
   </ItemGroup>
   <ItemGroup>
