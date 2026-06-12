@@ -17,6 +17,7 @@ namespace QuanLyPhongKham.GUI
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
+            //Application.Run(new DatLichForm());  test thôi nhé tiến em
         }
     }
 }
