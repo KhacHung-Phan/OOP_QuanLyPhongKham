@@ -2,7 +2,7 @@
 using System.Data;
 using QuanLyPhongKham.DAL.Repositories;
 
-namespace QuanLyPhongKham.BLL.Services
+namespace QuanLyPhongKham.BLL
 {
     public class LichKhamService
     {
