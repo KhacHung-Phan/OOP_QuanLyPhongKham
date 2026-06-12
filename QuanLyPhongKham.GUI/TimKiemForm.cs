@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Windows.Forms;
-using QuanLyPhongKham.BLL.Services;
+using QuanLyPhongKham.BLL;
 
 namespace QuanLyPhongKham.GUI
 {
