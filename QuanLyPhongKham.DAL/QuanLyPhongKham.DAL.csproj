@@ -54,6 +54,7 @@
     <Compile Include="Entities\PhieuKham.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\DatabaseHelper.cs" />
+    <Compile Include="Repositories\LichKhamRepository.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
