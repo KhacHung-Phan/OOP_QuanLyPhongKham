@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 
 namespace QuanLyPhongKham.DAL.Entities
 {
-    internal class BacSi
+    public class BacSi
     {
+        public int MaBacSi { get; set; }
+        public string HoTen { get; set; }
+        public string ChuyenKhoa { get; set; }
+        public string SoDienThoai { get; set; }
+        public string Email { get; set; }
     }
 }
