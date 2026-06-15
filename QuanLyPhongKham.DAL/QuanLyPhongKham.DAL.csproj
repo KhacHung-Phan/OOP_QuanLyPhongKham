@@ -59,6 +59,7 @@
     <Compile Include="Repositories\IBacSiRepository.cs" />
     <Compile Include="Repositories\LichKhamRepository.cs" />
     <Compile Include="Repositories\PhieuKhamRepository.cs" />
+
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
