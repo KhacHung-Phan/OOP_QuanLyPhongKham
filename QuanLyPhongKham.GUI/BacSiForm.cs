@@ -21,6 +21,64 @@ namespace QuanLyPhongKham.GUI
         {
             InitializeComponent();
             _service = new BacSiService();
+            CauHinhGiaoDienCoGian();
+        }
+
+        private void CauHinhGiaoDienCoGian()
+        {
+            MinimumSize = new Size(720, 560);
+            groupBox1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            groupBox2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            dgvBacSi.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
+            txtHoTen.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtChuyenKhoa.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtSDT.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtEmail.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            CauHinhDataGridView();
+            Resize += (sender, args) => SapXepGiaoDien();
+            SapXepGiaoDien();
+        }
+
+        private void CauHinhDataGridView()
+        {
+            dgvBacSi.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvBacSi.BackgroundColor = SystemColors.Window;
+            dgvBacSi.ReadOnly = true;
+            dgvBacSi.AllowUserToAddRows = false;
+            dgvBacSi.AllowUserToDeleteRows = false;
+            dgvBacSi.AllowUserToResizeRows = false;
+            dgvBacSi.MultiSelect = false;
+            dgvBacSi.RowHeadersWidth = 36;
+            dgvBacSi.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        }
+
+        private void SapXepGiaoDien()
+        {
+            int margin = 12;
+            int commandWidth = 150;
+            int topGroupHeight = 200;
+
+            groupBox2.Location = new Point(ClientSize.Width - margin - commandWidth, margin);
+            groupBox2.Size = new Size(commandWidth, topGroupHeight);
+
+            groupBox1.Location = new Point(margin, margin);
+            groupBox1.Size = new Size(
+                Math.Max(420, groupBox2.Left - margin * 2),
+                topGroupHeight);
+
+            int textWidth = Math.Max(180, groupBox1.ClientSize.Width - 150);
+            txtHoTen.Size = new Size(textWidth, txtHoTen.Height);
+            txtChuyenKhoa.Size = new Size(textWidth, txtChuyenKhoa.Height);
+            txtSDT.Size = new Size(textWidth, txtSDT.Height);
+            txtEmail.Size = new Size(textWidth, txtEmail.Height);
+
+            int gridTop = groupBox1.Bottom + 8;
+            dgvBacSi.Location = new Point(margin, gridTop);
+            dgvBacSi.Size = new Size(
+                Math.Max(400, ClientSize.Width - margin * 2),
+                Math.Max(200, ClientSize.Height - gridTop - margin));
         }
 
         private void BacSiForm_Load(object sender, EventArgs e)
@@ -38,6 +96,7 @@ namespace QuanLyPhongKham.GUI
                 // Cấu hình DataGridView
                 if (dgvBacSi.Columns.Count > 0)
                 {
+                    dgvBacSi.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                     dgvBacSi.Columns["MaBacSi"].HeaderText = "Mã BS";
                     dgvBacSi.Columns["HoTen"].HeaderText = "Họ Tên";
                     dgvBacSi.Columns["ChuyenKhoa"].HeaderText = "Chuyên Khoa";
@@ -60,15 +119,37 @@ namespace QuanLyPhongKham.GUI
             selectedId = -1;
         }
 
+        private bool KiemTraDuLieu()
+        {
+            if (string.IsNullOrWhiteSpace(txtHoTen.Text))
+            {
+                MessageBox.Show("Vui lòng nhập họ tên bác sĩ.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtHoTen.Focus();
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtChuyenKhoa.Text))
+            {
+                MessageBox.Show("Vui lòng nhập chuyên khoa.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtChuyenKhoa.Focus();
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtSDT.Text))
+            {
+                MessageBox.Show("Vui lòng nhập số điện thoại.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSDT.Focus();
+                return false;
+            }
+
+            return true;
+        }
+
         private void btnThem_Click(object sender, EventArgs e)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(txtHoTen.Text))
-                {
-                    MessageBox.Show("Vui lòng nhập họ tên bác sĩ.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
+                if (!KiemTraDuLieu()) return;
 
                 var bs = new BacSi
                 {
@@ -116,11 +197,7 @@ namespace QuanLyPhongKham.GUI
 
             try
             {
-                if (string.IsNullOrWhiteSpace(txtHoTen.Text))
-                {
-                    MessageBox.Show("Vui lòng nhập họ tên bác sĩ.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
+                if (!KiemTraDuLieu()) return;
 
                 var bs = new BacSi
                 {

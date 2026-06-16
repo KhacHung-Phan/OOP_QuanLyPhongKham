@@ -30,12 +30,39 @@ namespace QuanLyPhongKham.BLL
                 throw new Exception("Vui lòng chọn lịch khám.");
             }
 
+            if (string.IsNullOrWhiteSpace(trieuChung))
+            {
+                throw new Exception("Vui lòng nhập triệu chứng.");
+            }
+
+            if (string.IsNullOrWhiteSpace(chanDoan))
+            {
+                throw new Exception("Vui lòng nhập chẩn đoán.");
+            }
+
+            if (string.IsNullOrWhiteSpace(donThuoc))
+            {
+                throw new Exception("Vui lòng nhập đơn thuốc.");
+            }
+
             if (phieuKhamRepository.KiemTraLichKhamDaCoPhieu(maLK))
             {
                 throw new Exception("Lịch khám này đã có phiếu khám.");
             }
 
-            return phieuKhamRepository.AddPhieuKham(maLK, trieuChung, chanDoan, donThuoc, ghiChu) > 0;
+            bool daThemPhieu = phieuKhamRepository.AddPhieuKham(
+                maLK,
+                trieuChung.Trim(),
+                chanDoan.Trim(),
+                donThuoc.Trim(),
+                string.IsNullOrWhiteSpace(ghiChu) ? null : ghiChu.Trim()) > 0;
+
+            if (daThemPhieu)
+            {
+                phieuKhamRepository.CapNhatTrangThaiLichKham(maLK, "Đã khám");
+            }
+
+            return daThemPhieu;
         }
     }
 }

@@ -46,18 +46,22 @@ namespace QuanLyPhongKham.DAL.Repositories
 
         public bool IsTrungLich(int maBS, DateTime ngayKham, TimeSpan gioKham)
         {
+            TimeSpan gioKhamDaChuanHoa = ChuanHoaGioKham(gioKham);
+
             string query = @"
                 SELECT COUNT(*)
                 FROM LichKham
                 WHERE MaBS = @MaBS
                   AND NgayKham = @NgayKham
-                  AND GioKham = @GioKham";
+                  AND DATEPART(HOUR, GioKham) = @Gio
+                  AND DATEPART(MINUTE, GioKham) = @Phut";
 
             SqlParameter[] parameters =
             {
                 new SqlParameter("@MaBS", maBS),
                 new SqlParameter("@NgayKham", ngayKham.Date),
-                new SqlParameter("@GioKham", gioKham)
+                new SqlParameter("@Gio", gioKhamDaChuanHoa.Hours),
+                new SqlParameter("@Phut", gioKhamDaChuanHoa.Minutes)
             };
 
             DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
@@ -68,6 +72,19 @@ namespace QuanLyPhongKham.DAL.Repositories
 
         public int AddLichKham(int maBN, int maBS, DateTime ngayKham, TimeSpan gioKham, string trangThai)
         {
+            TimeSpan gioKhamDaChuanHoa = ChuanHoaGioKham(gioKham);
+            DateTime thoiDiemKham = ngayKham.Date.Add(gioKhamDaChuanHoa);
+
+            if (thoiDiemKham < DateTime.Now)
+            {
+                throw new ArgumentException("Không được đặt lịch khám ở thời gian đã qua.");
+            }
+
+            if (IsTrungLich(maBS, ngayKham, gioKhamDaChuanHoa))
+            {
+                throw new ArgumentException("Không thể đặt 2 bệnh nhân cùng một bác sĩ trong cùng mốc thời gian.");
+            }
+
             string query = @"
                 INSERT INTO LichKham (MaBN, MaBS, NgayKham, GioKham, TrangThai)
                 VALUES (@MaBN, @MaBS, @NgayKham, @GioKham, @TrangThai)";
@@ -77,12 +94,18 @@ namespace QuanLyPhongKham.DAL.Repositories
                 new SqlParameter("@MaBN", maBN),
                 new SqlParameter("@MaBS", maBS),
                 new SqlParameter("@NgayKham", ngayKham.Date),
-                new SqlParameter("@GioKham", gioKham),
+                new SqlParameter("@GioKham", gioKhamDaChuanHoa),
                 new SqlParameter("@TrangThai", trangThai)
             };
 
             return DatabaseHelper.ExecuteNonQuery(query, parameters);
         }
+
+        private TimeSpan ChuanHoaGioKham(TimeSpan gioKham)
+        {
+            return new TimeSpan(gioKham.Hours, gioKham.Minutes, 0);
+        }
+
         public DataTable TimKiemLichKham(
     string tuKhoa,
     DateTime? tuNgay,

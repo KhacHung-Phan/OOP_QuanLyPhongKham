@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 using QuanLyPhongKham.DAL.Repositories;
 
@@ -15,6 +16,7 @@ namespace QuanLyPhongKham.GUI
         {
             InitializeComponent();
             GanSuKien();
+            CauHinhGiaoDienCoGian();
         }
 
         private void GanSuKien()
@@ -32,6 +34,7 @@ namespace QuanLyPhongKham.GUI
         private void BenhNhanForm_Load(object sender, EventArgs e)
         {
             KhoiTaoComboBox();
+            CauHinhNgaySinh();
             CauHinhDataGridView();
             LoadDanhSachBenhNhan();
             LamMoiForm();
@@ -53,6 +56,11 @@ namespace QuanLyPhongKham.GUI
             dgvBenhNhan.MultiSelect = false;
             dgvBenhNhan.ReadOnly = true;
             dgvBenhNhan.AllowUserToAddRows = false;
+            dgvBenhNhan.AllowUserToDeleteRows = false;
+            dgvBenhNhan.AllowUserToResizeRows = false;
+            dgvBenhNhan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvBenhNhan.BackgroundColor = SystemColors.Window;
+            dgvBenhNhan.RowHeadersWidth = 36;
         }
 
         private void LoadDanhSachBenhNhan()
@@ -106,6 +114,13 @@ namespace QuanLyPhongKham.GUI
                 return false;
             }
 
+            if (dtpNgaySinh.Value.Date > DateTime.Today)
+            {
+                MessageBox.Show("Ngày sinh phải nhỏ hơn hoặc bằng thời điểm hiện tại.");
+                dtpNgaySinh.Focus();
+                return false;
+            }
+
             return true;
         }
 
@@ -117,7 +132,7 @@ namespace QuanLyPhongKham.GUI
             {
                 int soDong = benhNhanRepository.Add(
                     txtTen.Text.Trim(),
-                    dtpNgaySinh.Value,
+                    dtpNgaySinh.Value.Date,
                     cboGioiTinh.Text,
                     txtDiaChi.Text.Trim(),
                     txtSoDienThoai.Text.Trim()
@@ -162,7 +177,7 @@ namespace QuanLyPhongKham.GUI
                 int soDong = benhNhanRepository.Update(
                     maBN,
                     txtTen.Text.Trim(),
-                    dtpNgaySinh.Value,
+                    dtpNgaySinh.Value.Date,
                     cboGioiTinh.Text,
                     txtDiaChi.Text.Trim(),
                     txtSoDienThoai.Text.Trim()
@@ -239,11 +254,11 @@ namespace QuanLyPhongKham.GUI
             object ngaySinh = row.Cells["NgaySinh"].Value;
             if (ngaySinh != null && ngaySinh != DBNull.Value)
             {
-                dtpNgaySinh.Value = Convert.ToDateTime(ngaySinh);
+                GanNgaySinh(Convert.ToDateTime(ngaySinh));
             }
             else
             {
-                dtpNgaySinh.Value = DateTime.Now;
+                GanNgaySinh(DateTime.Today);
             }
 
             dangSua = false;
@@ -259,13 +274,98 @@ namespace QuanLyPhongKham.GUI
             txtSoDienThoai.Clear();
 
             cboGioiTinh.SelectedIndex = -1;
-            dtpNgaySinh.Value = DateTime.Now;
+            GanNgaySinh(DateTime.Today);
 
             dangSua = false;
             btnSua.Text = "Sửa";
 
             MoNhapLieu();
             txtTen.Focus();
+        }
+
+        private void CauHinhNgaySinh()
+        {
+            dtpNgaySinh.Format = DateTimePickerFormat.Custom;
+            dtpNgaySinh.CustomFormat = "dd/MM/yyyy";
+            dtpNgaySinh.Value = DateTime.Today;
+            dtpNgaySinh.MaxDate = DateTime.Today;
+        }
+
+        private void GanNgaySinh(DateTime ngaySinh)
+        {
+            DateTime today = DateTime.Today;
+            DateTime value = ngaySinh.Date > today ? today : ngaySinh.Date;
+            dtpNgaySinh.Value = value;
+
+            if (dtpNgaySinh.MaxDate.Date != today)
+            {
+                dtpNgaySinh.MaxDate = today;
+            }
+        }
+
+        private void CauHinhGiaoDienCoGian()
+        {
+            AutoSize = false;
+            MinimumSize = new Size(820, 500);
+            dgvBenhNhan.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Resize += (sender, args) => SapXepGiaoDien();
+            SapXepGiaoDien();
+        }
+
+        private void SapXepGiaoDien()
+        {
+            int margin = 24;
+            int detailsHeight = 172;
+            int detailsTop = Math.Max(margin + 140, ClientSize.Height - detailsHeight - margin);
+            int gridHeight = Math.Max(120, detailsTop - margin - 18);
+
+            dgvBenhNhan.Location = new Point(margin, margin);
+            dgvBenhNhan.Size = new Size(
+                Math.Max(300, ClientSize.Width - margin * 2),
+                gridHeight);
+
+            int panelWidth = Math.Min(720, Math.Max(620, ClientSize.Width - margin * 2));
+            int panelLeft = Math.Max(margin, (ClientSize.Width - panelWidth) / 2);
+            int labelWidth = 135;
+            int controlLeft = panelLeft + labelWidth + 20;
+            int buttonWidth = 100;
+            int buttonLeft = panelLeft + panelWidth - buttonWidth;
+            int controlWidth = Math.Max(180, buttonLeft - controlLeft - 28);
+            int rowGap = 28;
+
+            label1.Location = new Point(panelLeft, detailsTop + 3);
+            txtMaBN.Location = new Point(controlLeft, detailsTop);
+            txtMaBN.Size = new Size(Math.Min(180, controlWidth), txtMaBN.Height);
+
+            label2.Location = new Point(panelLeft, detailsTop + rowGap + 3);
+            txtTen.Location = new Point(controlLeft, detailsTop + rowGap);
+            txtTen.Size = new Size(controlWidth, txtTen.Height);
+
+            label3.Location = new Point(panelLeft, detailsTop + rowGap * 2 + 3);
+            dtpNgaySinh.Location = new Point(controlLeft, detailsTop + rowGap * 2);
+            dtpNgaySinh.Size = new Size(Math.Min(220, controlWidth), dtpNgaySinh.Height);
+
+            label4.Location = new Point(panelLeft, detailsTop + rowGap * 3 + 3);
+            cboGioiTinh.Location = new Point(controlLeft, detailsTop + rowGap * 3);
+            cboGioiTinh.Size = new Size(Math.Min(160, controlWidth), cboGioiTinh.Height);
+
+            label5.Location = new Point(panelLeft, detailsTop + rowGap * 4 + 3);
+            txtDiaChi.Location = new Point(controlLeft, detailsTop + rowGap * 4);
+            txtDiaChi.Size = new Size(controlWidth, txtDiaChi.Height);
+
+            label6.Location = new Point(panelLeft, detailsTop + rowGap * 5 + 3);
+            txtSoDienThoai.Location = new Point(controlLeft, detailsTop + rowGap * 5);
+            txtSoDienThoai.Size = new Size(Math.Min(220, controlWidth), txtSoDienThoai.Height);
+
+            btnThem.Location = new Point(buttonLeft, detailsTop + rowGap);
+            btnSua.Location = new Point(buttonLeft, detailsTop + rowGap * 2);
+            btnXoa.Location = new Point(buttonLeft, detailsTop + rowGap * 3);
+            btnLamMoi.Location = new Point(buttonLeft, detailsTop + rowGap * 4);
+
+            btnThem.Size = new Size(buttonWidth, 25);
+            btnSua.Size = new Size(buttonWidth, 25);
+            btnXoa.Size = new Size(buttonWidth, 25);
+            btnLamMoi.Size = new Size(buttonWidth, 25);
         }
 
         // Event rỗng do Designer tự sinh, giữ lại để tránh lỗi build.

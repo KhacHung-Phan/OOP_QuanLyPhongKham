@@ -26,6 +26,8 @@ namespace QuanLyPhongKham.DAL.Repositories
         {
             try
             {
+                KiemTraNgaySinh(ngaySinh);
+
                 string query = @"
                     INSERT INTO BenhNhan (Ten, NgaySinh, GioiTinh, DiaChi, SoDienThoai)
                     VALUES (@Ten, @NgaySinh, @GioiTinh, @DiaChi, @SoDienThoai)";
@@ -51,6 +53,8 @@ namespace QuanLyPhongKham.DAL.Repositories
         {
             try
             {
+                KiemTraNgaySinh(ngaySinh);
+
                 string query = @"
                     UPDATE BenhNhan
                     SET Ten = @Ten,
@@ -78,8 +82,21 @@ namespace QuanLyPhongKham.DAL.Repositories
             }
         }
 
+        private void KiemTraNgaySinh(DateTime? ngaySinh)
+        {
+            if (ngaySinh.HasValue && ngaySinh.Value.Date > DateTime.Today)
+            {
+                throw new ArgumentException("Ngày sinh phải nhỏ hơn hoặc bằng thời điểm hiện tại.");
+            }
+        }
+
         public int Delete(int maBN)
         {
+            if (DaCoLichKham(maBN))
+            {
+                throw new InvalidOperationException("Không thể xóa bệnh nhân này vì đã có lịch khám. Vui lòng xóa lịch khám liên quan trước hoặc giữ lại hồ sơ bệnh nhân.");
+            }
+
             try
             {
                 string query = @"
@@ -97,6 +114,22 @@ namespace QuanLyPhongKham.DAL.Repositories
             {
                 throw new Exception("Lỗi xóa bệnh nhân: " + ex.Message, ex);
             }
+        }
+
+        private bool DaCoLichKham(int maBN)
+        {
+            string query = @"
+                SELECT COUNT(*) AS SoLuong
+                FROM LichKham
+                WHERE MaBN = @MaBN";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@MaBN", maBN)
+            };
+
+            DataTable dataTable = DatabaseHelper.ExecuteQuery(query, parameters);
+            return Convert.ToInt32(dataTable.Rows[0]["SoLuong"]) > 0;
         }
     }
 }

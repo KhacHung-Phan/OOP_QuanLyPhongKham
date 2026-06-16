@@ -76,7 +76,7 @@ namespace QuanLyPhongKham.DAL.Repositories
                     new SqlParameter("@TrieuChung", trieuChung),
                     new SqlParameter("@ChanDoan", chanDoan),
                     new SqlParameter("@DonThuoc", donThuoc),
-                    new SqlParameter("@GhiChu", ghiChu)
+                    new SqlParameter("@GhiChu", string.IsNullOrWhiteSpace(ghiChu) ? (object)DBNull.Value : ghiChu)
                 };
 
                 return DatabaseHelper.ExecuteNonQuery(query, parameters);
@@ -84,6 +84,29 @@ namespace QuanLyPhongKham.DAL.Repositories
             catch (Exception ex)
             {
                 throw new Exception("Lỗi thêm phiếu khám: " + ex.Message);
+            }
+        }
+
+        public int CapNhatTrangThaiLichKham(int maLK, string trangThai)
+        {
+            try
+            {
+                string query = @"
+                    UPDATE LichKham
+                    SET TrangThai = @TrangThai
+                    WHERE MaLK = @MaLK";
+
+                SqlParameter[] parameters =
+                {
+                    new SqlParameter("@MaLK", maLK),
+                    new SqlParameter("@TrangThai", trangThai)
+                };
+
+                return DatabaseHelper.ExecuteNonQuery(query, parameters);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi cập nhật trạng thái lịch khám: " + ex.Message);
             }
         }
     }
